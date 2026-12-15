@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GreenAura 🌱 - เว็บไซต์ร้านค้าสินค้าธรรมชาติ & ระบบจัดการหลังบ้าน (CRUD)
 
-## Getting Started
+โปรเจกต์ E-Commerce และระบบจัดการหลังบ้าน พัฒนาด้วย **Next.js 16 (App Router)**, **Tailwind CSS v4** พร้อม Tailwind Animation และเชื่อมต่อฐานข้อมูล **PostgreSQL**
 
-First, run the development server:
+---
 
+## 🌿 จุดเด่นและฟีเจอร์ของระบบ
+
+### 1. หน้าบ้าน (Storefront สำหรับขายของ)
+- **ธีมธรรมชาติ โทนขาว-เขียวอ่อน (`#fbfdfc`, `#ffffff`, `#15803d`, `#22c55e`)** สบายตา ดูเป็นธรรมชาติและพรีเมียม
+- **Tailwind CSS Animations**:
+  - `animate-float`: การ์ดและป้ายลอยเบาๆ เพิ่มมิติให้ Hero Section
+  - `animate-pulse-glow`: แสงออร่าสีเขียวธรรมชาติเคลื่อนไหวอย่างนุ่มนวล
+  - `animate-leaf`: ไอคอนใบไม้พลิ้วไหวอย่างเป็นธรรมชาติ
+  - `animate-fade-in`: แอนิเมชันเปิดหน้าต่างและโมดอลอย่างนุ่มนวล
+  - Micro-interactions: เอฟเฟกต์ซูมรูปภาพเมื่อวางเมาส์, ปุ่ม Add to Cart กระเด้งเตือน
+- **ระบบตะกร้าสินค้า (Cart Drawer & Flyout)**:
+  - เพิ่ม/ลดจำนวนสินค้า, ลบสินค้าออกจากตะกร้า
+  - หลอดคำนวณสิทธิ์จัดส่งฟรีอัตโนมัติ (ยอดครบ 500 บาทขึ้นไป)
+  - คำนวณยอดเงินรวมและค่าจัดส่งแบบ Real-time
+- **ระบบชำระเงินจำลอง (Checkout Modal)**:
+  - กรอกชื่อ เบอร์โทร และที่อยู่จัดส่ง
+  - ตัวเลือกการชำระเงิน: สแกน PromptPay QR Code หรือ เก็บเงินปลายทาง (COD)
+  - บันทึกคำสั่งซื้อลงฐานข้อมูล PostgreSQL ตาราง `orders` พร้อมตัดสต็อกอัตโนมัติ
+- **ระบบดูรายละเอียดด่วน (Quick View Modal)**
+
+---
+
+### 2. หลังบ้าน (Admin Portal & CRUD Dashboard)
+เข้าใช้งานโดยตรงได้ที่ URL: `/admin` (ระบบจะนำทางไปยังหน้าเข้าสู่ระบบความปลอดภัย `/admin/login` อัตโนมัติ โดยหน้าร้านค้าหน้าบ้านจะไม่มีปุ่มหรือไอคอนใดๆ ชี้มาที่นี่เพื่อความปลอดภัย)
+- **ระบบความปลอดภัยและการเข้าสู่ระบบ (Authentication)**:
+  - เข้ารหัสรหัสผ่านด้วย `bcryptjs`
+  - เซสชันความปลอดภัยแบบ HTTP-Only Cookie
+  - บัญชีเริ่มต้น: **ID / Username**: `admin` | **Password**: `1234`
+  - **ระบบกู้คืนรหัสผ่านผ่านอีเมล (Forgot Password / Recovery via Email)**: สามารถกรอกอีเมลเพื่อรับโทเค็นความปลอดภัยและตั้งรหัสผ่านใหม่ได้ทันที
+- **ระบบจัดการผู้ดูแลระบบ (Admin Users CRUD)**:
+  - เพิ่มผู้ดูแลระบบคนใหม่ (Username, Password, Name, Email, Role)
+  - แก้ไขข้อมูลหรือเปลี่ยนรหัสผ่านผู้ดูแลระบบ
+  - ลบผู้ดูแลระบบ (มีระบบป้องกันไม่ให้ลบ Super Admin หลัก)
+- **Create (เพิ่มสินค้า)**: หน้าต่างฟอร์มเพิ่มสินค้าใหม่ พร้อมปุ่มเลือกรูปตัวอย่างสินค้าธรรมชาติแบบด่วน
+- **Read (แสดงรายการสินค้า)**: ตารางข้อมูลสินค้าแบบโต้ตอบ ค้นหาและกรองตามหมวดหมู่ พร้อมแสดงสต็อกเตือนเมื่อของเหลือน้อย
+- **Update (แก้ไขสินค้า)**: ฟอร์มแก้ไขข้อมูลสินค้า ราคา สต็อก ป้ายกำกับ บันทึกลง PostgreSQL ทันที
+- **Delete (ลบสินค้า)**: หน้าต่างยืนยันการลบ พร้อมลบข้อมูลออกจากฐานข้อมูลจริง
+- **จัดการคำสั่งซื้อ (Orders Management)**: ตรวจสอบรายการที่ลูกค้าสั่งซื้อเข้ามาจากหน้าบ้าน พร้อมปรับสถานะ (Pending / Paid / Shipped / Cancelled)
+- **ปุ่มรีเซ็ตข้อมูลตัวอย่าง (1-Click Demo Seed)**
+
+---
+
+## 🗄️ การตั้งค่าฐานข้อมูล (Database Configuration)
+
+- **Database**: PostgreSQL
+- **Host**: `localhost:5432`
+- **Database Name**: `db_for_next`
+- **Username**: `postgres`
+- **Password**: `1234`
+- **Connection URL**: `postgresql://postgres:1234@localhost:5432/db_for_next`
+
+ไฟล์ตั้งค่าอยู่ที่ [`.env`](file://.env)
+
+### โครงสร้างตาราง:
+1. `categories`: หมวดหมู่สินค้า (ชาสมุนไพร, สกินแคร์ธรรมชาติ, อโรมาเธอราพี, ต้นไม้, อาหารออร์แกนิค)
+2. `products`: ข้อมูลสินค้า (ชื่อ, รายละเอียด, ราคา, สต็อก, รูปภาพ, ป้ายกำกับ, เรตติ้ง)
+3. `orders`: คำสั่งซื้อ (ชื่อผู้รับ, เบอร์โทร, ที่อยู่, รายการสินค้า JSONB, ยอดรวม, วิธีชำระเงิน, สถานะ)
+
+---
+
+## 🎨 สไตล์ Tailwind CSS ตามข้อกำหนด
+
+- **คลาสที่ใช้ซ้ำ (Global Classes)** กำหนดไว้ใน [`app/globals.css`](file://app/globals.css):
+  - `.btn-primary` (ปุ่มหลักเขียวไล่เฉดธรรมชาติ เงาละมุน)
+  - `.btn-secondary` (ปุ่มรองสีเขียวอ่อนนวลตา)
+  - `.btn-outline` (ปุ่มขอบสีขาวแซมเขียว)
+  - `.btn-danger` (ปุ่มสำหรับลบข้อมูล)
+  - `.card-nature` & `.card-nature-hover` (การ์ดขาวขอบเขียวอ่อน มีมิติเมื่อชี้เมาส์)
+  - `.badge-eco` & `.badge-warm` (ป้ายกำกับสถานะ)
+  - `.input-nature` (ช่องกรอกข้อมูลพร้อมแสง Focus สีเขียว)
+  - `.container-nature` (คอนเทนเนอร์จัดกึ่งกลาง Responsive)
+  - คีย์เฟรมแอนิเมชัน: `animate-float`, `animate-pulse-glow`, `animate-leaf`, `animate-fade-in`
+- **คลาสเฉพาะจุด (One-off classes)**: เขียนเป็น inline utility class โดยตรงในแต่ละ component
+
+---
+
+## 🚀 วิธีเปิดใช้งานโปรเจกต์ (Getting Started)
+
+1. **เปิดเซิร์ฟเวอร์สำหรับพัฒนา (Development Server)**:
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+เปิดบราวเซอร์ที่ [http://localhost:3000](http://localhost:3000) (หรือ [http://localhost:3001](http://localhost:3001))
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. **หน้าสำหรับผู้ใช้งานทั่วไป**:
+- หน้าร้านค้า: [http://localhost:3001/](http://localhost:3001/)
+- หน้าจัดการหลังบ้าน CRUD: [http://localhost:3001/admin](http://localhost:3001/admin)
